@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>शेरू भाई का महा-ऑक्शन गेम</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+  }
+  body {
+    background: linear-gradient(135deg, #1a0b2e 0%, #3b0d54 50%, #1a0b2e 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+  .game-container {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+  h1 {
+    color: #ffd700;
+    font-size: 1.6rem;
+    margin-bottom: 5px;
+    text-shadow: 0 2px 10px rgba(255, 215, 0, 0.4);
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: #e0c3fc;
+    margin-bottom: 15px;
+  }
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 10px 15px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+  .timer { color: #ff5e5e; }
+  .score { color: #4dff88; }
+  .stage {
+    background: radial-gradient(circle, #4a156b 0%, #240738 100%);
+    border: 2px dashed #ffb703;
+    border-radius: 16px;
+    padding: 20px 15px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .sheru-badge {
+    background: #ff0055;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .item-emoji {
+    font-size: 4.5rem;
+    margin: 8px 0;
+    transition: transform 0.1s;
+  }
+  .item-name {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ffd700;
+    margin-bottom: 6px;
+  }
+  .bid-info {
+    font-size: 1.05rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .dialogue-box {
+    background: #fff;
+    color: #1a0b2e;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd700, #ff5e00);
+    transition: width 0.15s;
+  }
+  .btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .btn-bid {
+    background: linear-gradient(180deg, #ffd700 0%, #ff9900 100%);
+    color: #1a0b2e;
+    box-shadow: 0 6px 0 #b36b00;
+  }
+  .btn-bid:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #b36b00;
+  }
+  .btn-start {
+    background: linear-gradient(180deg, #00e676 0%, #00b248 100%);
+    color: #002b11;
+    box-shadow: 0 6px 0 #00702c;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🦁 शेरू भाई का महा-ऑक्शन</h1>
+  <p class="subtitle">तेज़ी से बोली लगाओ और आइटम जीतो!</p>
+
+  <div class="stats-bar">
+    <div class="timer">⏳ समय: <span id="timeLeft">30</span>s</div>
+    <div class="score">🏆 पॉइंट्स: <span id="score">0</span></div>
+  </div>
+
+  <div id="startScreen">
+    <div class="stage">
+      <div class="item-emoji">🦁🔨</div>
+      <div class="item-name">नीलामी शुरू होने वाली है!</div>
+      <p style="font-size: 0.9rem; color: #ddd; margin-top: 8px;">
+        नीचे दिए बटन को तेज़ी से दबाकर शेरू भाई की बोली पूरी करो। हर जीते हुए आइटम पर बोनस पॉइंट्स मिलेंगे!
+      </p>
+    </div>
+    <button class="btn btn-start" onclick="startGame()">गेम शुरू करें 🚀</button>
+  </div>
+
+  <div id="playScreen" class="hidden">
+    <div class="stage">
+      <div class="sheru-badge">🎙️ शेरू भाई लाइव</div>
+      <div class="item-emoji" id="itemEmoji">👑</div>
+      <div class="item-name" id="itemName">सोने का मुकुट</div>
+      <div class="bid-info">बोली: ₹<span id="currentBid">100</span> / ₹<span id="targetBid">500</span></div>
+      <div class="dialogue-box" id="dialogueBox">"चलो भाई लोग, बोली लगाओ!"</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+    <button class="btn btn-bid" onclick="placeBid()">🔨 बोली लगाओ (+₹100)</button>
+  </div>
+
+  <div id="endScreen" class="hidden">
+    <div class="stage">
+      <div class="item-emoji">🎉🏆</div>
+      <div class="item-name">ऑक्शन समाप्त!</div>
+      <p style="font-size: 1.1rem; margin: 10px 0;">तुम्हारा कुल स्कोर: <strong style="color:#4dff88;" id="finalScore">0</strong></p>
+      <div class="dialogue-box" id="finalDialogue">"बहुत बढ़िया खेले मेरे भाई!"</div>
+    </div>
+    <button class="btn btn-start" onclick="startGame()">फिर से खेलें 🔄</button>
+  </div>
+</div>
+
+<script>
+  const items = [
+    { name: "सोने का शाही मुकुट", emoji: "👑", target: 500, points: 100 },
+    { name: "उड़ने वाली सुपर कार", emoji: "🏎️", target: 800, points: 150 },
+    { name: "चमत्कारी हीरा", emoji: "💎", target: 1000, points: 200 },
+    { name: "शेरू भाई का गोल्डन माइक", emoji: "🎤", target: 700, points: 140 },
+    { name: "अंतरिक्ष यान टिकट", emoji: "🚀", target: 1200, points: 250 },
+    { name: "प्राचीन खज़ाना बॉक्स", emoji: "🧰", target: 600, points: 120 }
+  ];
+
+  const dialogues = [
+    "एक सौ... दो सौ... और बढ़ाओ भाई!",
+    "अरे वाह! शेरू भाई खुश हुए, तेज़ दबाओ!",
+    "एक बार... दो बार... बस बिकने ही वाला है!",
+    "कोई और है मैदान में? जल्दी बोली लगाओ!",
+    "धमाकेदार बोली! थोड़ा और ज़ोर लगाओ!"
+  ];
+
+  let score = 0;
+  let timeLeft = 30;
+  let currentBid = 0;
+  let currentItem = null;
+  let timerInterval = null;
+
+  function startGame() {
+    score = 0;
+    timeLeft = 30;
+    document.getElementById("score").innerText = score;
+    document.getElementById("timeLeft").innerText = timeLeft;
+
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("playScreen").classList.remove("hidden");
+
+    nextItem();
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById("timeLeft").innerText = timeLeft;
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function nextItem() {
+    currentItem = items[Math.floor(Math.random() * items.length)];
+    currentBid = 0;
+    document.getElementById("itemEmoji").innerText = currentItem.emoji;
+    document.getElementById("itemName").innerText = currentItem.name;
+    document.getElementById("targetBid").innerText = currentItem.target;
+    document.getElementById("dialogueBox").innerText = `"नया आइटम आ गया! ${currentItem.name}!"`;
+    updateBidUI();
+  }
+
+  function placeBid() {
+    if (timeLeft <= 0) return;
+    currentBid += 100;
+
+    const emojiEl = document.getElementById("itemEmoji");
+    emojiEl.style.transform = "scale(1.2)";
+    setTimeout(() => emojiEl.style.transform = "scale(1)", 100);
+
+    if (currentBid >= currentItem.target) {
+      score += currentItem.points;
+      document.getElementById("score").innerText = score;
+      document.getElementById("dialogueBox").innerText = `"बिक गया! तीन बार... SOLD! +${currentItem.points} पॉइंट्स!"`;
+      setTimeout(nextItem, 350);
+    } else {
+      const randomLine = dialogues[Math.floor(Math.random() * dialogues.length)];
+      document.getElementById("dialogueBox").innerText = `"${randomLine}"`;
+      updateBidUI();
+    }
+  }
+
+  function updateBidUI() {
+    document.getElementById("currentBid").innerText = currentBid;
+    const percent = Math.min((currentBid / currentItem.target) * 100, 100);
+    document.getElementById("progressBar").style.width = percent + "%";
+  }
+
+  function endGame() {
+    clearInterval(timerInterval);
+    document.getElementById("playScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+    document.getElementById("finalScore").innerText = score;
+
+    let msg = "अच्छा प्रयास! अगली बार और तेज़ बोली लगाना!";
+    if (score >= 800) msg = "अरे गज़ब! तुम तो असली नीलामी किंग निकले!";
+    else if (score >= 400) msg = "शानदार! शेरू भाई ने तुम्हारी बोली मान ली!";
+    document.getElementById("finalDialogue").innerText = `"${msg}"`;
+  }
+</script>
+
+</body>
+</html>
